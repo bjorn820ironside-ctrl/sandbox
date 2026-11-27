@@ -1,1 +1,15 @@
 imageTag: sha-d71fae7
+
+postgres:
+  image: postgres:15-alpine
+  user: postgres
+  database: postgres
+  storage: 10Gi
+  storageClassName: yc-network-hdd
+
+db:
+  enabled: true
+  host: postgres
+  port: 5432
+  sslmode: disable
+  secretName: postgres-secret
