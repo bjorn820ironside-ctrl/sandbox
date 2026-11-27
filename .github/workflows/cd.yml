@@ -9,12 +9,19 @@ on:
         required: true
         type: string
 
+  workflow_call:
+    inputs:
+      VERSION:
+        required: true
+        type: string
+
 permissions:
   contents: read
 
 concurrency:
   group: sandbox-k8s-lab4
   cancel-in-progress: false
+  queue: max
 
 jobs:
   deploy:

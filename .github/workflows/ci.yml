@@ -148,6 +148,14 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.component }}
           cache-to: type=gha,mode=max,scope=${{ matrix.component }}
 
+
+  deploy:
+    needs: [version, test, build]
+    uses: ./.github/workflows/cd.yml
+    with:
+      VERSION: ${{ needs.version.outputs.version }}
+    secrets: inherit
+
   # deploy:
   #   needs: [version, build]
   #   if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.version.result == 'success' && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.VERSION != '' && needs.build.result == 'skipped')) }}
