@@ -1,7 +1,7 @@
-imageTag: sha-d71fae7
+imageTag: ""
 
 postgres:
-  image: postgres:15-alpine
+  image: postgres:15-alpine@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d
   user: postgres
   database: postgres
   storage: 10Gi
@@ -13,3 +13,9 @@ db:
   port: 5432
   sslmode: disable
   secretName: postgres-secret
+
+
+ingress:
+  enabled: false
+  className: nginx
+  host: hamitov.denisereda.ru

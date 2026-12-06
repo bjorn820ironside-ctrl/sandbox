@@ -1,0 +1,14 @@
+server {
+    listen ${FRONTEND_PORT};
+
+    root /srv/frontend;
+    index index.html;
+
+    location ~ ^/(products|categories|orders|auth/whoami|health|metrics)/?$ {
+        proxy_pass ${BACKEND_URL};
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

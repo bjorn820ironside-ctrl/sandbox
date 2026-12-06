@@ -3,11 +3,10 @@ kind: Service
 metadata:
   name: frontend
   namespace: {{ .Release.Namespace }}
-  labels:
-    app: sandbox-frontend
 
 spec:
-  type: NodePort
+  type: {{ if .Values.ingress.enabled }}ClusterIP{{ else }}NodePort{{ end }}
+
   selector:
     app: sandbox-frontend
 
@@ -15,5 +14,7 @@ spec:
     - name: http
       port: 8888
       targetPort: http
-      nodePort: 30001
       protocol: TCP
+      {{- if not .Values.ingress.enabled }}
+      nodePort: 30001
+      {{- end }}

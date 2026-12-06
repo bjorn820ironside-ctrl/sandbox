@@ -2,36 +2,43 @@ services:
   backend:
     image: "${REGISTRY}${BACKEND_IMAGE}:${IMAGE_TAG:-latest}"
     container_name: sandbox-backend
-    env_file:
-      - .env
+
+    environment:
+      DB_ENABLED: ${DB_ENABLED:-true}
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: ${DB_NAME:-postgres}
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+
     networks:
       - sandbox
+
     expose:
       - "8081"
-    # Для сборки в ходе отладки
-    # build:
-    #   context: ./src/backend
-    #   dockerfile: Dockerfile
-    healthcheck:
-      test: curl --fail -s http://localhost:8081/products
-      interval: 30s
-      timeout: 10s
-      start_period: 20s
-      retries: 6
+
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   postgres:
-    image: postgres:15-alpine
+    image: postgres:15-alpine@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d
     container_name: sandbox-postgres
+
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       POSTGRES_DB: ${DB_NAME:-postgres}
+
     volumes:
       - postgres-data:/var/lib/postgresql/data
+
     networks:
       - sandbox
+
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -39,21 +46,21 @@ services:
   frontend:
     image: "${REGISTRY}${FRONTEND_IMAGE}:${IMAGE_TAG:-latest}"
     container_name: sandbox-frontend
-    env_file:
-      - .env
+
+    environment:
+      FRONTEND_PORT: "8888"
+      BACKEND_URL: http://backend:8081
+
     networks:
-      - sandbox 
+      - sandbox
+
     ports:
       - "8889:8888"
-    # Для автоматизации масштабирования backend
-    # volumes:
-    #   - "/var/run/docker.sock:/tmp/docker.sock:ro"
+
     depends_on:
-      - backend
-    # Для сборки в ходе отладки
-    # build:
-    #   context: ./src/frontend
-    #   dockerfile: Dockerfile
+      backend:
+        condition: service_started
+        restart: true
 
 networks:
   sandbox:

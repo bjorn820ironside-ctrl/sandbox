@@ -29,8 +29,6 @@ jobs:
 
           VERSION="$(date -u +%Y%m%d-%H%M%S)"
 
-          echo "Generated version: $VERSION"
-          echo "Generated version: $VERSION" >> "$GITHUB_STEP_SUMMARY"
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
@@ -51,7 +49,7 @@ jobs:
             -e HOME=/tmp \
             -e GOPATH=/tmp/gopath \
             -e GOCACHE=/tmp/gocache \
-            golang:1.27-alpine \
+            golang:1.27-alpine@sha256:d200d2dd76b03a99b52651fd1325aff7dcd35422c35c01bac56571b0507f3deb \
             sh -ec '
               go install gotest.tools/gotestsum@v1.13.0
 
@@ -199,7 +197,7 @@ jobs:
   #           printf 'REPOSITORY_BACKEND=%s\n' "$REPO_BACKEND"
   #           printf 'REPOSITORY_FRONTEND=%s\n' "$REPO_FRONTEND"
   #         } > deploy-files/.env
-  #         cp docker-compose.yaml deploy.sh deploy-files/
+  #         cp docker-compose.lab3.yaml deploy.sh deploy-files/
   #
   #     - name: Deploy to VM
   #       env:
@@ -224,7 +222,7 @@ jobs:
   #         SSH_OPTS=(-i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15 -o ConnectionAttempts=1)
   #
   #         ssh "${SSH_OPTS[@]}" "$VM_USER@$VM_HOST" 'mkdir -p ~/sandbox'
-  #         scp "${SSH_OPTS[@]}" deploy-files/docker-compose.yaml deploy-files/.env deploy-files/deploy.sh \
+  #         scp "${SSH_OPTS[@]}" deploy-files/docker-compose.lab3.yaml deploy-files/.env deploy-files/deploy.sh \
   #           "$VM_USER@$VM_HOST:/home/$VM_USER/sandbox/"
   #
   #         IMAGE_REGISTRY="${IMAGE_REGISTRY:-$NEXUS_HOST}"

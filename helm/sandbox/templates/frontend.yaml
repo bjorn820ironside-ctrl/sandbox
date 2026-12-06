@@ -8,6 +8,7 @@ metadata:
 
 spec:
   replicas: 1
+
   selector:
     matchLabels:
       app: sandbox-frontend
@@ -19,6 +20,7 @@ spec:
 
     spec:
       enableServiceLinks: false
+
       containers:
         - name: frontend
           image: ghcr.io/bjorn820ironside-ctrl/sandbox-frontend:{{ .Values.imageTag }}
@@ -28,6 +30,12 @@ spec:
             - name: http
               containerPort: 8888
               protocol: TCP
+
+          readinessProbe:
+            httpGet:
+              path: /products
+              port: 8888
+            periodSeconds: 5
 
           resources:
             requests:

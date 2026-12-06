@@ -42,8 +42,7 @@ jobs:
             exit 1
           }
 
-          echo "Deploying version: $VERSION"
-          echo "### Deploy version: $VERSION" >> "$GITHUB_STEP_SUMMARY"
+
 
       - name: Install Yandex Cloud CLI
         run: |
@@ -121,7 +120,6 @@ jobs:
 
           kubectl config use-context yc-k8s-cluster-sandbox
 
-          echo "checking kuber connection"
           kubectl auth can-i get deployments -n sandbox-k8s-lab4
           kubectl get deployments,services -n sandbox-k8s-lab4
 
@@ -131,10 +129,13 @@ jobs:
           version: v3.19.0
 
       - name: Validate Helm chart
+        env:
+          VERSION: ${{ inputs.VERSION }}
         run: |
           set -euo pipefail
 
-          helm lint helm/sandbox
+          helm lint helm/sandbox \
+            --set-string imageTag="$VERSION"
 
       - name: Check rendered images
         env:
@@ -167,21 +168,24 @@ jobs:
         run: |
           set -euo pipefail
 
+          kubectl rollout status statefulset/postgres \
+            -n sandbox-k8s-lab4 --timeout=180s
+
           kubectl rollout status deployment/sandbox-backend \
             -n sandbox-k8s-lab4 --timeout=180s
 
           kubectl rollout status deployment/sandbox-frontend \
             -n sandbox-k8s-lab4 --timeout=180s
 
-          echo "kuber resources"
 
-          kubectl get deployments,pods,services \
+
+          kubectl get deployments,statefulsets,pods,services,pvc,ingress \
             -n sandbox-k8s-lab4 -o wide
 
-          echo "helm releases"
+
 
           helm list -n sandbox-k8s-lab4
 
-          echo "helm history"
+
 
           helm history sandbox -n sandbox-k8s-lab4
